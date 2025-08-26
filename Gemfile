@@ -36,7 +36,7 @@ gem "solid_cable"
 gem "bootsnap", require: false
 
 # Environment variables management
-gem "dotenv-rails", "~> 2.8"
+gem "dotenv-rails", "~> 3.1"
 
 # Deploy this application anywhere as a Docker container [https://kamal-deploy.org]
 gem "kamal", require: false
