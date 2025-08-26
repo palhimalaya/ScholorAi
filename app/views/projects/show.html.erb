@@ -1,0 +1,246 @@
+<div class="px-4 sm:px-0">
+  <!-- Project Header -->
+  <div class="bg-white shadow rounded-lg mb-6">
+    <div class="px-6 py-4">
+      <div class="flex justify-between items-start">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900"><%= @project.name %></h1>
+          <% if @project.description.present? %>
+            <p class="mt-2 text-gray-600"><%= @project.description %></p>
+          <% end %>
+          <div class="mt-2 flex items-center text-sm text-gray-500">
+            <svg class="flex-shrink-0 mr-1.5 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            <%= pluralize(@documents.count, 'document') %>
+          </div>
+        </div>
+        
+        <div class="flex space-x-3">
+          <%= link_to "Search", project_path(@project, anchor: "search"), 
+              class: "inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
+          <%= link_to edit_project_path(@project), 
+              class: "inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" do %>
+            Edit
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Documents List -->
+    <div class="lg:col-span-2">
+      <div class="bg-white shadow rounded-lg">
+        <div class="px-6 py-4 border-b border-gray-200">
+          <div class="flex justify-between items-center">
+            <h2 class="text-lg font-medium text-gray-900">Documents</h2>
+            <button onclick="toggleUploadForm()" class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+              <svg class="-ml-0.5 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+              </svg>
+              Add Document
+            </button>
+          </div>
+        </div>
+
+        <!-- Upload Form (Hidden by default) -->
+        <div id="upload-form" class="hidden px-6 py-4 bg-gray-50 border-b border-gray-200">
+          <div class="space-y-4" data-controller="file-upload">
+            <!-- File Upload -->
+            <%= form_with model: [@project, @new_document], local: true, multipart: true, 
+                data: { action: "submit->file-upload#submitStarted" },
+                class: "space-y-4" do |form| %>
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <%= form.label :title, class: "block text-sm font-medium text-gray-700" %>
+                  <%= form.text_field :title, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm", placeholder: "Document title" %>
+                </div>
+                <div>
+                  <%= form.label :document_type, class: "block text-sm font-medium text-gray-700" %>
+                  <%= form.select :document_type, 
+                      options_for_select([
+                        ['PDF Document', 'pdf'],
+                        ['Text Document', 'text'],
+                        ['Transcription', 'transcription']
+                      ]), 
+                      { prompt: 'Select type' },
+                      { class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" } %>
+                </div>
+              </div>
+              
+              <div>
+                <%= form.label :file, class: "block text-sm font-medium text-gray-700" %>
+                <%= form.file_field :file, 
+                    class: "mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100", 
+                    accept: ".pdf,.txt,.docx",
+                    data: { 
+                      file_upload_target: "input",
+                      action: "change->file-upload#inputChanged"
+                    } %>
+              </div>
+              
+              <!-- File Preview -->
+              <div data-file-upload-target="preview"></div>
+              
+              <div class="flex justify-end space-x-3">
+                <button type="button" onclick="toggleUploadForm()" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                  Cancel
+                </button>
+                <%= form.submit "Upload Document", 
+                    class: "inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 opacity-50 cursor-not-allowed",
+                    data: { file_upload_target: "submitButton" },
+                    disabled: true %>
+              </div>
+            <% end %>
+
+            <!-- Transcription Form -->
+            <div class="border-t border-gray-200 pt-4">
+              <h4 class="text-sm font-medium text-gray-900 mb-3">Or add transcription directly:</h4>
+              <%= form_with url: create_transcription_project_documents_path(@project), local: true, class: "space-y-3" do |form| %>
+                <%= form.text_field :title, class: "block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm", placeholder: "Transcription title" %>
+                <%= form.text_area :content, rows: 4, class: "block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm", placeholder: "Paste your transcribed text here..." %>
+                <div class="flex justify-end">
+                  <%= form.submit "Save Transcription", class: "inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-green-600 hover:bg-green-700" %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Documents List -->
+        <div class="divide-y divide-gray-200">
+          <% if @documents.any? %>
+            <% @documents.each do |document| %>
+              <div class="px-6 py-4 hover:bg-gray-50">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                      <% case document.document_type %>
+                      <% when 'pdf' %>
+                        <div class="h-8 w-8 bg-red-100 rounded-lg flex items-center justify-center">
+                          <svg class="h-4 w-4 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"></path>
+                          </svg>
+                        </div>
+                      <% when 'transcription' %>
+                        <div class="h-8 w-8 bg-green-100 rounded-lg flex items-center justify-center">
+                          <svg class="h-4 w-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4V2a1 1 0 011-1h4a1 1 0 011 1v2h4a1 1 0 110 2h-1v12a2 2 0 01-2 2H8a2 2 0 01-2-2V6H5a1 1 0 110-2h2z"></path>
+                          </svg>
+                        </div>
+                      <% else %>
+                        <div class="h-8 w-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                          <svg class="h-4 w-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                          </svg>
+                        </div>
+                      <% end %>
+                    </div>
+                    <div class="ml-4">
+                      <div class="flex items-center">
+                        <h4 class="text-sm font-medium text-gray-900"><%= document.title %></h4>
+                        <% unless document.processed? %>
+                          <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                            Processing...
+                          </span>
+                        <% else %>
+                          <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                            Ready
+                          </span>
+                        <% end %>
+                      </div>
+                      <p class="text-sm text-gray-500 capitalize"><%= document.document_type %> • <%= time_ago_in_words(document.created_at) %> ago</p>
+                      <% if document.processed? %>
+                        <p class="text-xs text-gray-400"><%= pluralize(document.text_chunks.count, 'chunk') %></p>
+                      <% end %>
+                    </div>
+                  </div>
+                  <div class="flex items-center space-x-2">
+                    <%= link_to [@project, document], class: "text-blue-600 hover:text-blue-500 text-sm" do %>
+                      View
+                    <% end %>
+                    <%= link_to [@project, document], 
+                        data: { "turbo-method": :delete, "turbo-confirm": "Are you sure?" }, 
+                        class: "text-red-600 hover:text-red-500 text-sm" do %>
+                      Delete
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="px-6 py-12 text-center">
+              <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+              <h3 class="mt-2 text-sm font-medium text-gray-900">No documents yet</h3>
+              <p class="mt-1 text-sm text-gray-500">Get started by uploading your first document.</p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search Panel -->
+    <div class="lg:col-span-1">
+      <div id="search" class="bg-white shadow rounded-lg" 
+           data-controller="search"
+           data-search-search-url-value="<%= search_project_path(@project) %>"
+           data-search-csrf-token-value="<%= form_authenticity_token %>">
+        <div class="px-6 py-4 border-b border-gray-200">
+          <h2 class="text-lg font-medium text-gray-900">Search Documents</h2>
+        </div>
+        
+        <div class="p-6">
+          <%= form_with url: search_project_path(@project), method: :get, local: false,
+              data: { search_target: "form", action: "submit->search#submit" },
+              class: "space-y-4" do |form| %>
+            <%= form.text_field :q, 
+                value: params[:q], 
+                placeholder: "Ask a question about your documents...", 
+                class: "block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm",
+                data: { search_target: "input" } %>
+            <%= form.submit "Search", 
+                class: "w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500",
+                data: { search_target: "submitButton" } %>
+          <% end %>
+          
+          <div id="search-results" data-search-target="results">
+            <% if params[:q].present? && defined?(@results) %>
+              <div class="mt-6 border-t border-gray-200 pt-6">
+                <h3 class="text-sm font-medium text-gray-900 mb-3">AI Response:</h3>
+                <% if defined?(@ai_response) && @ai_response.present? %>
+                  <div class="bg-blue-50 rounded-lg p-4 mb-4">
+                    <p class="text-sm text-gray-700"><%= simple_format(@ai_response) %></p>
+                  </div>
+                <% end %>
+                
+                <% if @results.any? %>
+                  <h4 class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Related Content:</h4>
+                  <div class="space-y-3">
+                    <% @results.each do |chunk| %>
+                      <div class="bg-gray-50 rounded-lg p-3">
+                        <p class="text-xs text-gray-500 mb-1">From: <%= chunk.document.title %></p>
+                        <p class="text-sm text-gray-700"><%= truncate(chunk.content, length: 150) %></p>
+                      </div>
+                    <% end %>
+                  </div>
+                <% else %>
+                  <p class="text-sm text-gray-500">No relevant content found.</p>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleUploadForm() {
+  const form = document.getElementById('upload-form');
+  form.classList.toggle('hidden');
+}
+</script>

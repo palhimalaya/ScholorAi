@@ -9,6 +9,26 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  # Root route
+  root "projects#index"
+  
+  # Chat routes
+  get "chat", to: "chat#index"
+  post "chat/ask", to: "chat#ask"
+  
+  # Projects and documents
+  resources :projects do
+    member do
+      get :search
+    end
+    
+    resources :documents do
+      collection do
+        post :create_transcription
+      end
+      member do
+        post :reprocess
+      end
+    end
+  end
 end

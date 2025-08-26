@@ -1,0 +1,98 @@
+<div class="px-4 sm:px-0">
+  <div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="bg-white shadow rounded-lg mb-6">
+      <div class="px-6 py-4">
+        <h1 class="text-2xl font-bold text-gray-900">AI Chat Assistant</h1>
+        <p class="mt-2 text-gray-600">Ask questions about your study materials across all projects</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <!-- Chat Area -->
+      <div class="lg:col-span-3">
+        <div class="bg-white shadow rounded-lg" 
+             data-controller="chat" 
+             data-chat-ask-url-value="<%= chat_ask_path %>"
+             data-chat-csrf-token-value="<%= form_authenticity_token %>">
+          <!-- Chat Messages -->
+          <div data-chat-target="messages" class="h-96 overflow-y-auto p-6 space-y-4">
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <div class="h-8 w-8 bg-blue-600 rounded-full flex items-center justify-center">
+                  <span class="text-white text-sm font-medium">AI</span>
+                </div>
+              </div>
+              <div class="ml-3 flex-1">
+                <div class="bg-gray-100 rounded-lg px-4 py-2">
+                  <p class="text-sm text-gray-700">
+                    Hello! I'm your AI study assistant. I can help you find information from your uploaded documents and answer questions about your study materials. What would you like to know?
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chat Input -->
+          <div class="border-t border-gray-200 px-6 py-4">
+            <%= form_with url: chat_ask_path, method: :post, local: false, 
+                data: { chat_target: "form", action: "submit->chat#submit" }, 
+                class: "flex space-x-3" do |form| %>
+              <div class="flex-1">
+                <%= form.text_field :q, 
+                    placeholder: "Ask a question about your documents...", 
+                    class: "block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm",
+                    data: { chat_target: "input" } %>
+              </div>
+              <div class="flex-shrink-0">
+                <%= form.select :project_id, 
+                    options_from_collection_for_select(@projects, :id, :name, params[:project_id]), 
+                    { prompt: 'All Projects' },
+                    { class: "border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" } %>
+              </div>
+              <div class="flex-shrink-0">
+                <%= form.submit "Send", 
+                    class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500",
+                    data: { chat_target: "sendButton" } %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="lg:col-span-1">
+        <div class="bg-white shadow rounded-lg">
+          <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-medium text-gray-900">Projects</h2>
+          </div>
+          <div class="p-6">
+            <div class="space-y-3">
+              <% @projects.each do |project| %>
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                  <div>
+                    <h3 class="text-sm font-medium text-gray-900"><%= project.name %></h3>
+                    <p class="text-xs text-gray-500"><%= pluralize(project.documents.count, 'document') %></p>
+                  </div>
+                  <%= link_to project, class: "text-blue-600 hover:text-blue-500 text-sm" do %>
+                    View
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+            
+            <div class="mt-6 pt-6 border-t border-gray-200">
+              <%= link_to new_project_path, 
+                  class: "w-full inline-flex justify-center items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" do %>
+                <svg class="-ml-0.5 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                New Project
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

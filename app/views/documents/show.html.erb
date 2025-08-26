@@ -1,0 +1,100 @@
+<div class="px-4 sm:px-0">
+  <div class="max-w-4xl mx-auto">
+    <!-- Document Header -->
+    <div class="bg-white shadow rounded-lg mb-6">
+      <div class="px-6 py-4">
+        <div class="flex justify-between items-start">
+          <div>
+            <div class="flex items-center">
+              <h1 class="text-2xl font-bold text-gray-900"><%= @document.title %></h1>
+              <% unless @document.processed? %>
+                <span class="ml-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                  Processing...
+                </span>
+              <% else %>
+                <span class="ml-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                  Ready
+                </span>
+              <% end %>
+            </div>
+            <p class="mt-2 text-gray-600">
+              <span class="capitalize"><%= @document.document_type %></span> • 
+              Uploaded <%= time_ago_in_words(@document.created_at) %> ago
+            </p>
+            <% if @document.processed? %>
+              <p class="text-sm text-gray-500">
+                <%= pluralize(@chunks.count, 'text chunk') %> available for search
+              </p>
+            <% end %>
+          </div>
+          
+          <div class="flex space-x-3">
+            <%= link_to @document.project, 
+                class: "inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" do %>
+              ← Back to Project
+            <% end %>
+            <% unless @document.processed? || @document.content.present? %>
+              <%= link_to reprocess_project_document_path(@document.project, @document), 
+                  data: { "turbo-method": :post },
+                  class: "inline-flex items-center px-3 py-2 border border-transparent shadow-sm text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700" do %>
+                Reprocess Document
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <% if @document.processed? && @chunks.any? %>
+      <!-- Document Content -->
+      <div class="bg-white shadow rounded-lg">
+        <div class="px-6 py-4 border-b border-gray-200">
+          <h2 class="text-lg font-medium text-gray-900">Document Content</h2>
+          <p class="mt-1 text-sm text-gray-600">Content has been automatically chunked for better search results.</p>
+        </div>
+        
+        <div class="divide-y divide-gray-200">
+          <% @chunks.each_with_index do |chunk, index| %>
+            <div class="px-6 py-4">
+              <div class="flex justify-between items-start mb-2">
+                <h3 class="text-sm font-medium text-gray-900">Chunk <%= index + 1 %></h3>
+                <span class="text-xs text-gray-500">Index: <%= chunk.chunk_index %></span>
+              </div>
+              <div class="prose prose-sm max-w-none">
+                <p class="text-gray-700"><%= simple_format(chunk.content) %></p>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% elsif @document.processed? %>
+      <!-- No Content -->
+      <div class="bg-white shadow rounded-lg">
+        <div class="px-6 py-12 text-center">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          <h3 class="mt-2 text-sm font-medium text-gray-900">No content available</h3>
+          <p class="mt-1 text-sm text-gray-500">This document appears to be empty or could not be processed.</p>
+        </div>
+      </div>
+    <% else %>
+      <!-- Processing -->
+      <div class="bg-white shadow rounded-lg">
+        <div class="px-6 py-12 text-center">
+          <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <h3 class="mt-4 text-sm font-medium text-gray-900">Processing Document</h3>
+          <p class="mt-1 text-sm text-gray-500">
+            We're extracting text and creating searchable chunks. This may take a few moments.
+          </p>
+          <div class="mt-4">
+            <button onclick="window.location.reload()" 
+                    class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+              Refresh Page
+            </button>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
