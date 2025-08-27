@@ -48,7 +48,7 @@ gem "thruster", require: false
 gem "image_processing", "~> 1.2"
 
 # RAG Chatbot dependencies
-gem "pdf-reader", "~> 2.11"  # PDF text extraction
+gem "pdf-reader", "~> 2.15"  # PDF text extraction
 gem "httparty", "~> 0.21"    # HTTP requests for Gemini API
 gem "sanitize", "~> 6.0"     # HTML sanitization
 gem "pgvector", "~> 0.2"     # Vector similarity search with PostgreSQL
