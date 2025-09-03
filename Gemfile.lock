@@ -219,11 +219,11 @@ GEM
       hashery (~> 2.0)
       ruby-rc4
       ttfunk
-    pg (1.6.1)
-    pg (1.6.1-aarch64-linux)
-    pg (1.6.1-aarch64-linux-musl)
-    pg (1.6.1-x86_64-linux)
-    pg (1.6.1-x86_64-linux-musl)
+    pg (1.6.2)
+    pg (1.6.2-aarch64-linux)
+    pg (1.6.2-aarch64-linux-musl)
+    pg (1.6.2-x86_64-linux)
+    pg (1.6.2-x86_64-linux-musl)
     pgvector (0.3.2)
     pp (0.6.2)
       prettyprint
@@ -423,7 +423,7 @@ DEPENDENCIES
   kamal
   neighbor (~> 0.3)
   pdf-reader (~> 2.11)
-  pg (~> 1.1)
+  pg (~> 1.6)
   pgvector (~> 0.2)
   propshaft
   puma (>= 5.0)
